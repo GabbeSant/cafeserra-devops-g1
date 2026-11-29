@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Cooperativa CaféSerra — Café de Montanha e Cafeicultura Digital
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Mulish:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --coffee: #5a3320;
+        --coffee-d: #3f2315;
+        --crema: #c9893f;
+        --gold: #e0a82e;
+        --cream: #f6efe4;
+        --leafy: #6b8f4e;
+        --txt: #2c2017;
+        --mut: #6e5d50;
+        --card: #fffaf2;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--cream);
+        color: var(--txt);
+        font-family: "Mulish", system-ui, sans-serif;
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      .wrap {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 0 30px;
+      }
+      h1,
+      h2,
+      h3,
+      .dsp {
+        font-family: "Fraunces", Georgia, serif;
+        line-height: 1.1;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(246, 239, 228, 0.9);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid #e6dcc8;
+      }
+      nav .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 74px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "Fraunces";
+        font-weight: 700;
+        font-size: 1.22rem;
+        color: var(--coffee);
+      }
+      .bean {
+        width: 30px;
+        height: 30px;
+        color: var(--crema);
+      }
+      .nav-links {
+        display: flex;
+        gap: 30px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--mut);
+      }
+      .nav-links a:hover {
+        color: var(--coffee);
+      }
+      @media (max-width: 780px) {
+        .nav-links {
+          display: none;
+        }
+      }
+      header {
+        position: relative;
+        padding: 110px 0 130px;
+        overflow: hidden;
+        background: radial-gradient(
+          120% 90% at 50% 0%,
+          #fbf6ec 0%,
+          #f1e6d4 55%,
+          #e8dcc4 100%
+        );
+      }
+      .blob {
+        position: absolute;
+        border-radius: 46% 54% 60% 40%/52% 48% 52% 48%;
+        filter: blur(2px);
+        opacity: 0.45;
+      }
+      .b1 {
+        width: 420px;
+        height: 420px;
+        background: #d9c2a3;
+        top: -120px;
+        right: -110px;
+        animation: fl 18s ease-in-out infinite;
+      }
+      .b2 {
+        width: 300px;
+        height: 300px;
+        background: #cfe0b4;
+        bottom: -130px;
+        left: -90px;
+        animation: fl 22s ease-in-out infinite reverse;
+      }
+      @keyframes fl {
+        50% {
+          transform: translateY(28px) scale(1.06);
+        }
+      }
+      header .wrap {
+        position: relative;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: #fff;
+        border: 1px solid #e2d4bb;
+        color: var(--coffee);
+        font-weight: 700;
+        font-size: 0.82rem;
+        padding: 9px 18px;
+        border-radius: 999px;
+        margin-bottom: 26px;
+      }
+      header h1 {
+        font-size: clamp(2.7rem, 6.6vw, 5rem);
+        color: var(--coffee);
+        font-weight: 600;
+      }
+      header h1 em {
+        color: var(--crema);
+        font-style: italic;
+      }
+      .lede {
+        max-width: 600px;
+        margin: 24px 0 40px;
+        color: var(--mut);
+        font-size: 1.12rem;
+      }
+      .cta {
+        display: inline-flex;
+        gap: 10px;
+        background: var(--coffee);
+        color: var(--cream);
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 16px 32px;
+        border-radius: 999px;
+        transition: 0.2s;
+      }
+      .cta:hover {
+        background: var(--coffee-d);
+        transform: translateY(-2px);
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+      @keyframes rise {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .stats {
+        margin-top: -66px;
+        position: relative;
+        z-index: 5;
+      }
+      .stats .wrap {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+      .st {
+        background: var(--card);
+        border: 1px solid #ece0cd;
+        border-radius: 18px;
+        padding: 28px 24px;
+        box-shadow: 0 16px 40px -28px rgba(90, 51, 32, 0.5);
+      }
+      .st b {
+        font-family: "Fraunces";
+        font-size: 2.1rem;
+        color: var(--coffee);
+        display: block;
+      }
+      .st small {
+        color: var(--mut);
+        font-size: 0.86rem;
+      }
+      @media (max-width: 820px) {
+        .stats .wrap {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      section {
+        padding: 96px 0;
+      }
+      .eyebrow {
+        color: var(--crema);
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        margin-bottom: 12px;
+      }
+      h2 {
+        font-size: clamp(2rem, 4.4vw, 3.1rem);
+        color: var(--coffee);
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .lead {
+        color: var(--mut);
+        max-width: 640px;
+        font-size: 1.05rem;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin-top: 50px;
+      }
+      @media (max-width: 880px) {
+        .grid3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid #ece0cd;
+        border-radius: 20px;
+        padding: 34px;
+        transition: 0.25s;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 24px 50px -30px rgba(90, 51, 32, 0.4);
+      }
+      .ic {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #f2e7d4;
+        color: var(--coffee);
+        display: grid;
+        place-items: center;
+        margin-bottom: 18px;
+      }
+      .card h3 {
+        font-size: 1.3rem;
+        margin-bottom: 8px;
+      }
+      .card p {
+        color: var(--mut);
+        font-size: 0.96rem;
+      }
+      .pitch {
+        background: var(--coffee);
+        color: var(--cream);
+        border-radius: 30px;
+        padding: 72px 60px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .pitch h2 {
+        color: var(--cream);
+      }
+      .pitch p {
+        max-width: 620px;
+        margin: 14px auto 0;
+        color: #e6d6c2;
+        font-size: 1.08rem;
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.07;
+        background-image: radial-gradient(circle, #fff 1px, transparent 1.4px);
+        background-size: 22px 22px;
+      }
+      footer {
+        background: var(--coffee-d);
+        color: #e3d3c2;
+        padding: 64px 0 0;
+      }
+      .fgrid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 34px;
+        padding-bottom: 46px;
+      }
+      @media (max-width: 760px) {
+        .fgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      footer h4 {
+        font-family: "Fraunces";
+        color: var(--gold);
+        font-size: 1.05rem;
+        margin-bottom: 14px;
+      }
+      footer p,
+      footer a {
+        display: block;
+        font-size: 0.92rem;
+        margin-bottom: 7px;
+        color: #d6c2b0;
+      }
+      .infra {
+        border-top: 1px solid #4d2c1a;
+        background: #311a10;
+        font-family: "Mulish";
+        font-size: 0.82rem;
+      }
+      .infra .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        justify-content: space-between;
+        padding: 15px 30px;
+        color: #bba591;
+      }
+      .badge {
+        background: var(--gold);
+        color: #3a2c0c;
+        padding: 3px 11px;
+        border-radius: 6px;
+        font-weight: 700;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #7fe6a0;
+        display: inline-block;
+        margin-right: 7px;
+        box-shadow: 0 0 8px #7fe6a0;
+        animation: bl 1.6s infinite;
+      }
+      @keyframes bl {
+        50% {
+          opacity: 0.35;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <div class="brand">
+          <svg class="bean" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 2C7 2 3 6 3 11s4 9 9 9 9-4 9-9-4-9-9-9zm0 3c1.5 1.5 1.5 3.5 0 5s-1.5 3.5 0 5c-3.3 0-6-2.7-6-6s2.7-6 6-6z"
+            />
+          </svg>
+          CaféSerra
+        </div>
+        <div class="nav-links">
+          <a href="#coop">A cooperativa</a
+          ><a href="#digital">Cafeicultura digital</a><a href="#num">Números</a
+          ><a href="#contato">Contato</a>
+        </div>
+      </div>
+    </nav>
+
+    <header>
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="wrap reveal">
+        <span class="tag">☕ Cooperativa de café · Desde 1998</span>
+        <h1>Da montanha à xícara:<br />café <em>rastreável</em>.</h1>
+        <p class="lede">
+          Cooperativa de café arábica de montanha que une a experiência de 280
+          produtores cooperados à cafeicultura de precisão em mais de 6.200
+          hectares. Manhuaçu, Minas Gerais.
+        </p>
+        <a href="#digital" class="cta">Nossa jornada digital →</a>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="wrap">
+        <div class="st"><b>280</b><small>produtores cooperados</small></div>
+        <div class="st"><b>6.200 ha</b><small>lavouras monitoradas</small></div>
+        <div class="st">
+          <b>90 mil sacas</b><small>café beneficiado/ano</small>
+        </div>
+        <div class="st"><b>R$ 360mi</b><small>faturamento 2024</small></div>
+      </div>
+    </div>
+
+    <section id="coop">
+      <div class="wrap">
+        <div class="eyebrow">Quem somos</div>
+        <h2>Uma cooperativa que cresce junto</h2>
+        <p class="lead">
+          Fundada em 1998, a CaféSerra reúne produtores de café arábica da Zona
+          da Mata mineira, com escritório central, dois armazéns e laboratório
+          de classificação e prova de xícara (Q-grading).
+        </p>
+        <div class="grid3">
+          <div class="card">
+            <div class="ic">
+              <svg width="22" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 2l3 6 6 .9-4.5 4.3 1 6-5.5-3-5.5 3 1-6L3 8.9 9 8z"
+                />
+              </svg>
+            </div>
+            <h3>Café arábica</h3>
+            <p>
+              Lavouras monitoradas por estações meteorológicas, sensores de solo
+              e mapeamento de talhões por drones.
+            </p>
+          </div>
+          <div class="card">
+            <div class="ic">
+              <svg width="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 20V8l8-5 8 5v12h-6v-6H10v6z" />
+              </svg>
+            </div>
+            <h3>2 armazéns</h3>
+            <p>
+              Recebimento, secagem e armazenagem do café verde com gestão
+              integrada e rastreabilidade por lote.
+            </p>
+          </div>
+          <div class="card">
+            <div class="ic">
+              <svg width="22" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h5v-2h-4V6h-2v7z"
+                />
+              </svg>
+            </div>
+            <h3>App do cooperado</h3>
+            <p>
+              Consulta de entregas e cotação na palma da mão — informação que
+              aproxima a lavoura da decisão.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="digital">
+      <div class="wrap">
+        <div class="pitch">
+          <div class="grain"></div>
+          <div class="eyebrow" style="color: #f1dca0">Cafeicultura 4.0</div>
+          <h2>Tecnologia que respeita a origem</h2>
+          <p>
+            Estações meteorológicas, sensores de umidade do café no terreiro e
+            telemetria em 16 colheitadeiras geram ~1,3 TB de dados por mês. O
+            próximo passo é transformar esse volume em decisões mais simples
+            para cada cooperado.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="num">
+      <div class="wrap">
+        <div class="eyebrow">Indicadores</div>
+        <h2>A cooperativa em números</h2>
+        <div class="grid3">
+          <div class="card">
+            <h3 style="color: var(--coffee)">1,3 TB</h3>
+            <p>Volume de dados coletados por mês no campo e no terreiro.</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--coffee)">8</h3>
+            <p>Profissionais na equipe de tecnologia.</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--coffee)">38%</h3>
+            <p>Cooperados já ativos no aplicativo oficial.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contato">
+      <div class="wrap fgrid">
+        <div>
+          <h4>Cooperativa CaféSerra</h4>
+          <p>
+            Cooperativa de produtores de café arábica da Zona da Mata mineira,
+            comprometida com a cafeicultura digital e a rastreabilidade de
+            origem.
+          </p>
+          <p>Manhuaçu · Minas Gerais · Brasil</p>
+        </div>
+        <div>
+          <h4>Unidades</h4>
+          <a>Escritório central</a><a>Armazém Serra · Vale</a>
+        </div>
+        <div>
+          <h4>Contato</h4>
+          <a>cooperado@cafeserra.exemplo</a><a>+55 33 0000-0000</a>
+        </div>
+      </div>
+      <div class="infra">
+        <div class="wrap">
+          <span
+            ><span class="dot"></span>Servido por
+            <span class="badge" id="host">web-srv-01</span></span
+          >
+          <span>Uptime: <span id="up">00:00:00</span></span>
+          <span>CaféSerra · ambiente de demonstração</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      /* >>> ALUNO: altere INSTANCE_LABEL em CADA instância EC2 para visualizar o Auto Scaling pelo balanceador <<< */
+      const INSTANCE_LABEL = "web-srv-01";
+      document.getElementById("host").textContent = INSTANCE_LABEL;
+      document.title = "CaféSerra · " + INSTANCE_LABEL;
+      const t0 = Date.now();
+      setInterval(() => {
+        const s = ((Date.now() - t0) / 1000) | 0;
+        document.getElementById("up").textContent = [
+          (s / 3600) | 0,
+          ((s / 60) % 60) | 0,
+          s % 60,
+        ]
+          .map((n) => String(n).padStart(2, "0"))
+          .join(":");
+      }, 1000);
+    </script>
+  </body>
+</html>
