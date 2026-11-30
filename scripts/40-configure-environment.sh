@@ -15,7 +15,7 @@ case "${APP_ENV:-local}" in
         INSTANCE_LABEL="web-srv-01"
         ENVIRONMENT_LABEL="ambiente de desenvolvimento"
         ;;
-    *)D
+    *)
         echo "Ambiente invalido: $APP_ENV"
         exit 1
         ;;
