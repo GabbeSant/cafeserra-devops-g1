@@ -11,6 +11,10 @@ permissions:
   contents: read
 
 jobs:
+  # ==========================================
+  # 1. BUILD E TESTES
+  # ==========================================
+
   build-test:
     name: Build e Testes
     runs-on: ubuntu-latest
@@ -22,30 +26,75 @@ jobs:
       - name: Build da imagem Docker
         run: docker build -t cafeserra:test .
 
-      - name: Executar container de teste
+      - name: Executar containers de teste
         run: |
-          docker run -d --name cafeserra-test \
+          docker run -d \
+            --name cafeserra-test \
+            -e APP_ENV=local \
             -p 8080:80 cafeserra:test
 
-      - name: Testar disponibilidade e conteudo
+          docker run -d \
+            --name cafeserra-test-hml \
+            -e APP_ENV=homologacao \
+            -p 8081:80 cafeserra:test
+
+          docker run -d \
+            --name cafeserra-test-prd \
+            -e APP_ENV=producao \
+            -p 8082:80 cafeserra:test
+
+      - name: Testar ambiente local
         run: |
           curl --retry 10 --retry-all-errors \
             --retry-delay 2 --max-time 5 \
             -fsS http://localhost:8080 \
-            -o response.html
+            -o response-local.html
 
-          grep -q "CaféSerra" response.html
-          grep -q "web-srv-01" response.html
+          grep -q "CaféSerra" response-local.html
+          grep -q "web-srv-01" response-local.html
+          grep -q "ambiente de desenvolvimento" response-local.html
 
-          echo "Testes executados com sucesso!"
+          echo "Ambiente local validado!"
 
-      - name: Logs do container
+      - name: Testar ambiente de homologacao
+        run: |
+          curl --retry 10 --retry-all-errors \
+            --retry-delay 2 --max-time 5 \
+            -fsS http://localhost:8081 \
+            -o response-hml.html
+
+          grep -q "CaféSerra" response-hml.html
+          grep -q "web-srv-hml" response-hml.html
+          grep -q "ambiente de homologação" response-hml.html
+
+          echo "Ambiente de homologacao validado!"
+
+      - name: Testar ambiente de producao
+        run: |
+          curl --retry 10 --retry-all-errors \
+            --retry-delay 2 --max-time 5 \
+            -fsS http://localhost:8082 \
+            -o response-prd.html
+
+          grep -q "CaféSerra" response-prd.html
+          grep -q "web-srv-prd" response-prd.html
+          grep -q "ambiente de produção" response-prd.html
+
+          echo "Ambiente de producao validado!"
+
+      - name: Logs dos containers
         if: always()
-        run: docker logs cafeserra-test
+        run: |
+          docker logs cafeserra-test || true
+          docker logs cafeserra-test-hml || true
+          docker logs cafeserra-test-prd || true
 
-      - name: Remover container de teste
+      - name: Remover containers de teste
         if: always()
-        run: docker rm -f cafeserra-test
+        run: |
+          docker rm -f cafeserra-test || true
+          docker rm -f cafeserra-test-hml || true
+          docker rm -f cafeserra-test-prd || true
 
       - name: Exportar imagem validada
         if: github.event_name != 'pull_request'
@@ -58,6 +107,10 @@ jobs:
           name: cafeserra-image
           path: cafeserra.tar
           retention-days: 1
+
+  # ==========================================
+  # 2. PUBLICACAO NO DOCKER HUB
+  # ==========================================
 
   publish:
     name: Publicar no Docker Hub
@@ -93,6 +146,12 @@ jobs:
           docker push "$IMAGE:${{ github.sha }}"
           docker push "$IMAGE:${{ github.ref_name }}"
 
+          echo "Imagem publicada com sucesso!"
+
+  # ==========================================
+  # 3. DEPLOY NA AWS EC2
+  # ==========================================
+
   deploy:
     name: Deploy - ${{ github.ref_name == 'main' && 'Producao' || 'Homologacao' }}
     needs: publish
@@ -109,6 +168,10 @@ jobs:
       group: deploy-${{ github.ref_name }}
       cancel-in-progress: false
 
+    env:
+      APP_ENV: ${{ github.ref_name == 'main' && 'producao' || 'homologacao' }}
+      EXPECTED_HOST: ${{ github.ref_name == 'main' && 'web-srv-prd' || 'web-srv-hml' }}
+
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -118,9 +181,15 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: IMAGE
+          envs: IMAGE,APP_ENV,EXPECTED_HOST
           script: |
             set -e
+
+            echo "=================================="
+            echo "DEPLOY CAFESERRA"
+            echo "Ambiente: $APP_ENV"
+            echo "Servidor esperado: $EXPECTED_HOST"
+            echo "=================================="
 
             echo "Baixando nova imagem..."
             docker pull "$IMAGE"
@@ -132,6 +201,7 @@ jobs:
             docker run -d \
               --name cafeserra \
               --restart unless-stopped \
+              -e APP_ENV="$APP_ENV" \
               -p 80:80 \
               "$IMAGE"
 
@@ -140,7 +210,7 @@ jobs:
             if ! curl --retry 10 --retry-all-errors \
               --retry-delay 2 --max-time 5 \
               -fsS http://localhost \
-              -o /dev/null; then
+              -o /tmp/cafeserra-response.html; then
 
               echo "Falha na validacao HTTP interna!"
               docker ps -a
@@ -148,8 +218,22 @@ jobs:
               exit 1
             fi
 
+            echo "Validando conteudo e identificacao..."
+
+            if ! grep -q "CaféSerra" /tmp/cafeserra-response.html ||
+               ! grep -q "$EXPECTED_HOST" /tmp/cafeserra-response.html; then
+
+              echo "Falha na identificacao do ambiente!"
+              docker logs --tail 50 cafeserra
+              exit 1
+            fi
+
+            rm -f /tmp/cafeserra-response.html
+
             echo "Validacao HTTP interna concluida!"
+
             docker ps
+            docker logs --tail 20 cafeserra
 
       - name: Validacao externa
         env:
@@ -161,5 +245,10 @@ jobs:
             -o response.html
 
           grep -q "CaféSerra" response.html
+          grep -q "$EXPECTED_HOST" response.html
 
-          echo "Deploy realizado com sucesso!"
+          echo "=================================="
+          echo "DEPLOY REALIZADO COM SUCESSO"
+          echo "Ambiente: $APP_ENV"
+          echo "Servidor: $EXPECTED_HOST"
+          echo "=================================="
