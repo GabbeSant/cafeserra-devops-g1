@@ -1,0 +1,136 @@
+name: CI/CD CafeSerra - G1
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build e Testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build da imagem Docker
+        run: docker build -t cafeserra:test .
+
+      - name: Executar container de teste
+        run: |
+          docker run -d --name cafeserra-test \
+            -p 8080:80 cafeserra:test
+
+      - name: Testar disponibilidade e conteudo
+        run: |
+          curl --retry 10 --retry-connrefused \
+            --retry-delay 2 -fsS http://localhost:8080 \
+            -o response.html
+
+          grep -q "CaféSerra" response.html
+          grep -q "web-srv-01" response.html
+
+          echo "Testes executados com sucesso!"
+
+      - name: Logs do container
+        if: always()
+        run: docker logs cafeserra-test
+
+      - name: Remover container de teste
+        if: always()
+        run: docker rm -f cafeserra-test
+
+      - name: Exportar imagem validada
+        if: github.event_name != 'pull_request'
+        run: docker save cafeserra:test -o cafeserra.tar
+
+      - name: Armazenar imagem
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cafeserra-image
+          path: cafeserra.tar
+          retention-days: 1
+
+  publish:
+    name: Publicar no Docker Hub
+    needs: build-test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperar imagem validada
+        uses: actions/download-artifact@v4
+        with:
+          name: cafeserra-image
+
+      - name: Carregar imagem
+        run: docker load -i cafeserra.tar
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Versionar e publicar imagem
+        run: |
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/cafeserra-devops-g1"
+
+          docker tag cafeserra:test "$IMAGE:${{ github.sha }}"
+          docker tag cafeserra:test "$IMAGE:${{ github.ref_name }}"
+
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:${{ github.ref_name }}"
+
+  deploy:
+    name: Deploy em Producao - AWS EC2
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/cafeserra-devops-g1:${{ github.sha }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: IMAGE
+          script: |
+            set -e
+
+            docker pull "$IMAGE"
+
+            docker rm -f cafeserra || true
+
+            docker run -d \
+              --name cafeserra \
+              --restart unless-stopped \
+              -p 80:80 \
+              "$IMAGE"
+
+            curl --retry 10 --retry-connrefused \
+              --retry-delay 2 -fsS http://localhost \
+              -o /dev/null
+
+            docker ps
+
+      - name: Validacao externa
+        run: |
+          curl --retry 10 --retry-connrefused \
+            --retry-delay 2 -fsS \
+            http://${{ secrets.EC2_HOST }} \
+            -o response.html
+
+          grep -q "CaféSerra" response.html
+
+          echo "Deploy realizado com sucesso!"
