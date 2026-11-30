@@ -2,7 +2,13 @@ FROM nginx:alpine
 
 LABEL description="Cooperativa CafeSerra - DevOps G1"
 
+ENV APP_ENV=local
+
 COPY index.html /usr/share/nginx/html/index.html
+
+COPY scripts/40-configure-environment.sh /docker-entrypoint.d/40-configure-environment.sh
+
+RUN chmod +x /docker-entrypoint.d/40-configure-environment.sh
 
 EXPOSE 80
 

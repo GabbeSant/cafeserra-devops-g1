@@ -1,0 +1,20 @@
+# Credenciais e chaves privadas
+*.pem
+*.key
+*.ppk
+.env
+.env.*
+!.env.example
+
+# Arquivos temporarios
+response.html
+cafeserra.tar
+*.log
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
