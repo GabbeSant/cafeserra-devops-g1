@@ -29,8 +29,9 @@ jobs:
 
       - name: Testar disponibilidade e conteudo
         run: |
-          curl --retry 10 --retry-connrefused \
-            --retry-delay 2 -fsS http://localhost:8080 \
+          curl --retry 10 --retry-all-errors \
+            --retry-delay 2 --max-time 5 \
+            -fsS http://localhost:8080 \
             -o response.html
 
           grep -q "CaféSerra" response.html
@@ -108,27 +109,40 @@ jobs:
           script: |
             set -e
 
+            echo "Baixando nova imagem..."
             docker pull "$IMAGE"
 
+            echo "Removendo container anterior..."
             docker rm -f cafeserra || true
 
+            echo "Iniciando novo container..."
             docker run -d \
               --name cafeserra \
               --restart unless-stopped \
               -p 80:80 \
               "$IMAGE"
 
-            curl --retry 10 --retry-connrefused \
-              --retry-delay 2 -fsS http://localhost \
-              -o /dev/null
+            echo "Aguardando disponibilidade do Nginx..."
 
+            if ! curl --retry 10 --retry-all-errors \
+              --retry-delay 2 --max-time 5 \
+              -fsS http://localhost \
+              -o /dev/null; then
+
+              echo "Falha na validacao HTTP interna!"
+              docker ps -a
+              docker logs --tail 50 cafeserra
+              exit 1
+            fi
+
+            echo "Validacao HTTP interna concluida!"
             docker ps
 
       - name: Validacao externa
         run: |
-          curl --retry 10 --retry-connrefused \
-            --retry-delay 2 -fsS \
-            http://${{ secrets.EC2_HOST }} \
+          curl --retry 10 --retry-all-errors \
+            --retry-delay 2 --max-time 5 \
+            -fsS http://${{ secrets.EC2_HOST }} \
             -o response.html
 
           grep -q "CaféSerra" response.html
