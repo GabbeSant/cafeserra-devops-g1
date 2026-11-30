@@ -62,7 +62,10 @@ jobs:
   publish:
     name: Publicar no Docker Hub
     needs: build-test
-    if: github.event_name != 'pull_request'
+    if: >
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' ||
+       github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
 
     steps:
@@ -91,10 +94,20 @@ jobs:
           docker push "$IMAGE:${{ github.ref_name }}"
 
   deploy:
-    name: Deploy em Producao - AWS EC2
+    name: Deploy - ${{ github.ref_name == 'main' && 'Producao' || 'Homologacao' }}
     needs: publish
-    if: github.ref == 'refs/heads/main'
+    if: >
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' ||
+       github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
+
+    environment:
+      name: ${{ github.ref_name == 'main' && 'producao' || 'homologacao' }}
+
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
 
     steps:
       - name: Deploy via SSH
@@ -139,10 +152,12 @@ jobs:
             docker ps
 
       - name: Validacao externa
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
           curl --retry 10 --retry-all-errors \
             --retry-delay 2 --max-time 5 \
-            -fsS http://${{ secrets.EC2_HOST }} \
+            -fsS "http://${EC2_HOST}" \
             -o response.html
 
           grep -q "CaféSerra" response.html
