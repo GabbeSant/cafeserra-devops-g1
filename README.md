@@ -591,7 +591,7 @@ Os health checks e logs fornecem verificações de disponibilidade e diagnóstic
 | Integrante | GitHub |
 |---|---|
 | Gabriel Santoni Espindola | [GabbeSant](https://github.com/GabbeSant) |
-| Bruno | [BrunoGomes-dev285](https://github.com/BrunoGomes-dev285) |
+| Bruno Gomes Santana | [BrunoGomes-dev285](https://github.com/BrunoGomes-dev285) |
 
 **Instituição:** Faculdade SENAI Mariano Ferraz
 
